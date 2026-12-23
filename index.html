@@ -32,6 +32,9 @@ button,input,select{font:inherit}button{cursor:pointer}
 .toast{position:fixed;z-index:100;left:50%;bottom:44px;transform:translate(-50%,20px);background:#3a362e;color:#fff;border:1px solid #70664f;border-radius:8px;padding:9px 14px;opacity:0;transition:.25s}.toast.show{opacity:1;transform:translate(-50%,0)}
 @keyframes railshine{from{transform:translateX(-15%)}to{transform:translateX(15%)}}@keyframes hammer{0%{transform:translateY(-12px) rotate(-7deg)}70%{transform:translateY(11px) rotate(3deg)}100%{transform:translateY(3px)}}@keyframes flash{0%{opacity:1;transform:scale(.2)}100%{opacity:0;transform:scale(1)}}@keyframes pagefall{0%{transform:translateY(0) rotateX(0) scale(1);filter:brightness(1)}38%{transform:translateY(-7px) rotateX(5deg) scale(.992);filter:brightness(.94)}70%{transform:translateY(3px) rotateX(-1.5deg) scale(.998);filter:brightness(.98)}100%{transform:translateY(0) rotateX(0) scale(1);filter:brightness(1)}}
 @media(max-width:800px){.page{width:calc(100% - 12px);padding:36px 28px}.app{grid-template-rows:52px 1fr 82px 34px}.rail-wrap{height:82px}.rail{top:31px}.topbar .hide-mobile{display:none}.status{display:none}.toolbar{overflow-x:auto}}
+body.view-roller .rail-wrap{height:64px}.app.view-roller{grid-template-rows:52px 1fr 64px 34px}body.view-roller .rail{top:20px}
+body.view-roll .rail-wrap{height:82px}.app.view-roll{grid-template-rows:52px 1fr 82px 34px}body.view-roll .workspace{background:linear-gradient(180deg,#29241d,#171411)}body.view-roll .page-shell{inset:18px 20px 18px 20px}body.view-roll .page{width:min(760px,calc(100% - 80px));height:100%;overflow-y:auto;border-radius:4px 4px 2px 2px;transform:none;box-shadow:0 18px 38px rgba(0,0,0,.58),-12px 0 18px rgba(78,61,36,.12),12px 0 18px rgba(78,61,36,.12)}body.view-roll .page-shell:before{width:min(690px,calc(100% - 120px));height:18px;top:-11px;bottom:auto;border-radius:9px;background:linear-gradient(#f4efe3,#b7a98e 45%,#6f624c 100%);box-shadow:0 5px 12px rgba(0,0,0,.45),inset 0 1px 2px #fff}body.view-roll .page-shell:after{display:block;width:min(690px,calc(100% - 120px));height:24px;bottom:-13px;left:50%;border-radius:50%;background:linear-gradient(#a9997c,#4d4436);box-shadow:0 8px 15px rgba(0,0,0,.5)}
+body.view-book .rail-wrap{display:none}.app.view-book{grid-template-rows:52px 1fr 34px}body.view-book .workspace{background:linear-gradient(90deg,#171512 0,#2b2520 50%,#171512 100%)}body.view-book .page-shell{inset:24px 28px 24px 28px}body.view-book .page{width:min(1080px,calc(100% - 40px));height:100%;columns:2;column-gap:54px;column-rule:1px solid rgba(75,58,35,.18);padding:44px 62px;transform:none;border-radius:3px;overflow:auto}body.view-book .page-shell:before,body.view-book .page-shell:after{display:none}
 </style>
 </head>
 <body>
@@ -45,6 +48,7 @@ button,input,select{font:inherit}button{cursor:pointer}
     <button class="icon" id="openImport" title="Importer" aria-label="Importer"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></button>
     <select id="exportBtn" title="Exporter"><option value="">Exporter ▾</option><option value="pdf">PDF rééditable</option><option value="print">Imprimer / PDF</option><option value="doc">Word (.doc)</option><option value="txt">Texte (.txt)</option><option value="md">Markdown (.md)</option><option value="html">HTML</option></select>
     <select id="motionModeTop" title="Mode de déplacement" aria-label="Mode de déplacement"><option value="sheet">Feuille mobile</option><option value="rail">Barre mobile</option></select>
+    <select id="viewModeTop" title="Format de lecture" aria-label="Format de lecture"><option value="roller">Machine</option><option value="roll">Rouleau</option><option value="book">Livre</option></select>
     <div class="spacer"></div>
     <button class="icon" id="langBtn" title="Français vers arabe" aria-label="Changer le sens d’écriture"><svg viewBox="0 0 24 24"><path d="M4 7h13M13 3l4 4-4 4M20 17H7M11 13l-4 4 4 4"/></svg></button>
     <button class="icon" id="keyboardBtn" title="Clavier virtuel" aria-label="Clavier virtuel"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 13h.01M10 13h.01M14 13h.01M18 13h.01M8 16h8"/></svg></button>
@@ -66,6 +70,13 @@ button,input,select{font:inherit}button{cursor:pointer}
         <select id="motionMode">
           <option value="sheet">Feuille mobile · curseur au centre</option>
           <option value="rail">Feuille fixe · barre suit le texte</option>
+        </select>
+      </label>
+      <label>Format
+        <select id="viewMode">
+          <option value="roller">Machine à écrire</option>
+          <option value="roll">Rouleau déroulant</option>
+          <option value="book">Livre</option>
         </select>
       </label>
       <button id="testSound" style="width:100%;height:34px">Tester le clavier mécanique</button>
@@ -102,7 +113,7 @@ button,input,select{font:inherit}button{cursor:pointer}
 'use strict';
 const $=s=>document.querySelector(s), editor=$('#editor'), rail=$('#rail'), carriage=$('#carriage'), hammer=$('#hammer'), typingLine=$('#typingLine'), pageShell=$('.page-shell');
 const defaultDoc='<p><br></p>', KEY='clacktype-docs-v1', ACTIVE='clacktype-active-v1';
-let docs=JSON.parse(localStorage.getItem(KEY)||'[]'), active=localStorage.getItem(ACTIVE)||null, dirHandle=null,fileHandle=null, saveTimer=null, audio=null, soundOn=true, typeMode=true, pageFallMode=localStorage.getItem('clacktype-pagefall')!=='off', rtl=false, keyboardLayout='AZERTY', motionMode=localStorage.getItem('clacktype-motion')||'sheet', pageFeed=0;
+let docs=JSON.parse(localStorage.getItem(KEY)||'[]'), active=localStorage.getItem(ACTIVE)||null, dirHandle=null,fileHandle=null, saveTimer=null, audio=null, soundOn=true, typeMode=true, pageFallMode=localStorage.getItem('clacktype-pagefall')!=='off', rtl=false, keyboardLayout='AZERTY', motionMode=localStorage.getItem('clacktype-motion')||'sheet', viewMode=localStorage.getItem('clacktype-view')||'roller', pageFeed=0;
 let duplicateGuard=new Set();
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2);
 function toast(t){const x=$('#toast');x.textContent=t;x.classList.add('show');clearTimeout(x._t);x._t=setTimeout(()=>x.classList.remove('show'),2200)}
@@ -150,6 +161,15 @@ function applySheetFeed(){
 function advanceSheetLine(){
  if(!pageFallMode||motionMode!=='sheet')return;
  const lineHeight=parseFloat(getComputedStyle(editor).lineHeight)||26;
+ if(viewMode==='roll'){
+  editor.scrollTop+=lineHeight;
+  pageShell.classList.remove('falling');
+  void pageShell.offsetWidth;
+  pageShell.classList.add('falling');
+  setTimeout(()=>pageShell.classList.remove('falling'),500);
+  return;
+ }
+ if(viewMode==='book')return;
  pageFeed=Math.min($('.workspace').clientHeight*.48,pageFeed+lineHeight);
  applySheetFeed();
  pageShell.classList.remove('falling');
@@ -166,6 +186,14 @@ function resetSheetFeed(){
 function reverseSheetLine(){
  if(motionMode!=='sheet'||!pageFallMode)return;
  const lineHeight=parseFloat(getComputedStyle(editor).lineHeight)||26;
+ if(viewMode==='roll'){
+  editor.scrollTop=Math.max(0,editor.scrollTop-lineHeight);
+  pageShell.classList.remove('reversing');
+  void pageShell.offsetWidth;
+  pageShell.classList.add('reversing');
+  setTimeout(()=>pageShell.classList.remove('reversing'),450);
+  return;
+ }
  pageFeed=Math.max(0,pageFeed-lineHeight);
  applySheetFeed();
  pageShell.classList.remove('reversing');
@@ -184,9 +212,10 @@ function setCursorCentered(){
  const sel=getSelection();if(!sel.rangeCount)return;
  const r=sel.getRangeAt(0).getBoundingClientRect(), pageR=editor.getBoundingClientRect(), railR=$('.rail').getBoundingClientRect();
  const caretX=Math.max(pageR.left,r.left+(rtl?0:r.width||2));
- typingLine.style.left=caretX+'px';
- typingLine.style.top=(r.bottom-parseFloat(getComputedStyle(editor).lineHeight||'26')*.95)+'px';
- typingLine.style.width='2px';
+ typingLine.style.left=(viewMode==='book'?pageR.left+62:pageR.left+52)+'px';
+ typingLine.style.top=(r.bottom+1)+'px';
+ typingLine.style.width=(viewMode==='book'?pageR.width*.43:Math.max(80,pageR.width-104))+'px';
+ typingLine.style.height='1px';
  if(motionMode==='rail'){
    const railPercent=Math.max(4,Math.min(96,(caretX-railR.left)/railR.width*100));
    carriage.style.setProperty('--cx',railPercent+'%');
@@ -198,7 +227,8 @@ function setCursorCentered(){
  const targetX=pageR.left+pageR.width*.5;
  const shift=Math.max(-pageR.width*.28,Math.min(pageR.width*.28,caretX-targetX));
  editor.style.transform='translateX('+(-shift)+'px)';
- carriage.style.setProperty('--cx','50%');
+ const railPercent=Math.max(4,Math.min(96,(caretX-railR.left)/railR.width*100));
+ carriage.style.setProperty('--cx',railPercent+'%');
 }
 document.addEventListener('mousemove',e=>{document.body.style.setProperty('--mx',e.clientX+'px');document.body.style.setProperty('--my',e.clientY+'px')});
 $('#menuDocs').onclick=()=>togglePanel($('#docsPanel'));$('#settingsBtn').onclick=()=>togglePanel($('#settingsPanel'));$('#toolbarBtn').onclick=()=>$('#toolbar').classList.toggle('open');$('#zenBtn').onclick=()=>{document.body.classList.toggle('zen');toast(document.body.classList.contains('zen')?'Mode Zen activé':'Mode Zen désactivé')};
@@ -209,7 +239,7 @@ $('#keyboardBtn').onclick=()=>{$('#virtual').classList.toggle('open');const on=$
 $('#docTitle').oninput=()=>{const d=current();d.title=$('#docTitle').value;d.updated=Date.now();renderDocs()};
 $('#returnLever').onclick=reverseSheetLine;
 $('#wordGoal').oninput=updateCounts;
-$('#typeMode').onchange=e=>{typeMode=e.target.checked};$('#lampMode').onchange=e=>{document.body.classList.toggle('light-lamp',e.target.checked)};$('#soundMode').onchange=e=>{soundOn=e.target.checked};$('#pageFallMode').checked=pageFallMode;$('#pageFallMode').onchange=e=>{pageFallMode=e.target.checked;localStorage.setItem('clacktype-pagefall',pageFallMode?'on':'off');if(!pageFallMode)resetSheetFeed();toast(pageFallMode?'Avance de page activée':'Avance de page désactivée')};$('#motionMode').value=motionMode;$('#motionModeTop').value=motionMode;function setMotionMode(v){motionMode=v;localStorage.setItem('clacktype-motion',v);$('#motionMode').value=v;$('#motionModeTop').value=v;resetSheetFeed();editor.style.transform='translateX(0)';setCursorCentered();toast(v==='sheet'?'Feuille mobile : curseur central':'Barre mobile : feuille fixe')}$('#motionMode').onchange=e=>setMotionMode(e.target.value);$('#motionModeTop').onchange=e=>setMotionMode(e.target.value);$('#testSound').onclick=()=>{initAudio();synth('letter');setTimeout(()=>synth('space'),120);setTimeout(()=>synth('return'),240)};
+$('#typeMode').onchange=e=>{typeMode=e.target.checked};$('#lampMode').onchange=e=>{document.body.classList.toggle('light-lamp',e.target.checked)};$('#soundMode').onchange=e=>{soundOn=e.target.checked};$('#pageFallMode').checked=pageFallMode;$('#pageFallMode').onchange=e=>{pageFallMode=e.target.checked;localStorage.setItem('clacktype-pagefall',pageFallMode?'on':'off');if(!pageFallMode)resetSheetFeed();toast(pageFallMode?'Avance de page activée':'Avance de page désactivée')};$('#motionMode').value=motionMode;$('#motionModeTop').value=motionMode;function setMotionMode(v){motionMode=v;localStorage.setItem('clacktype-motion',v);$('#motionMode').value=v;$('#motionModeTop').value=v;resetSheetFeed();editor.style.transform='translateX(0)';setCursorCentered();toast(v==='sheet'?'Feuille mobile : curseur central':'Barre mobile : feuille fixe')}$('#motionMode').onchange=e=>setMotionMode(e.target.value);$('#motionModeTop').onchange=e=>setMotionMode(e.target.value);function setViewMode(v){viewMode=v;localStorage.setItem('clacktype-view',v);document.body.classList.remove('view-roller','view-roll','view-book');document.querySelector('.app').classList.remove('view-roller','view-roll','view-book');document.body.classList.add('view-'+v);document.querySelector('.app').classList.add('view-'+v);$('#viewMode').value=v;$('#viewModeTop').value=v;resetSheetFeed();typingLine.style.display=v==='book'?'none':'block';setCursorCentered();toast(v==='book'?'Mode livre':(v==='roll'?'Rouleau déroulant':'Machine à écrire'))}$('#viewMode').value=viewMode;$('#viewModeTop').value=viewMode;$('#viewMode').onchange=e=>setViewMode(e.target.value);$('#viewModeTop').onchange=e=>setViewMode(e.target.value);setViewMode(viewMode);$('#testSound').onclick=()=>{initAudio();synth('letter');setTimeout(()=>synth('space'),120);setTimeout(()=>synth('return'),240)};
 $('#bgColor').oninput=e=>document.documentElement.style.setProperty('--bg',e.target.value);$('#paperColor').oninput=e=>document.documentElement.style.setProperty('--paper',e.target.value);$('#inkColor').oninput=e=>document.documentElement.style.setProperty('--ink',e.target.value);$('#lampColor').oninput=e=>document.documentElement.style.setProperty('--lamp',e.target.value);$('#lampIntensity').oninput=e=>{document.body.style.setProperty('--lamp-opacity',e.target.value/100)};$('#railFinish').onchange=e=>{rail.className='rail '+e.target.value};$('#folderBtn').onclick=chooseFolder;
 let googleAccessToken=localStorage.getItem('clacktype-google-token')||'',googleSyncBusy=false;
 async function googleFindFile(){const q=encodeURIComponent("name='clacktype-library.json' and 'appDataFolder' in parents");const r=await fetch('https://www.googleapis.com/drive/v3/files?q='+q+'&spaces=appDataFolder&fields=files(id,name,modifiedTime)',{headers:{Authorization:'Bearer '+googleAccessToken}});if(!r.ok)throw new Error('Google Drive indisponible');const d=await r.json();return d.files?.[0]||null}
