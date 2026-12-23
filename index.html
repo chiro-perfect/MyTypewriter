@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ClackType</title>
+<title>MyTypewriter</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <style>
@@ -20,39 +20,43 @@ button,input,select{font:inherit}button{cursor:pointer}
 .rail.copper{--rail-bg:linear-gradient(#ffd0af,#934d2e 42%,#e5a17d 66%,#743922)}
 .carriage{position:absolute;left:var(--cx,72%);top:-12px;width:150px;height:46px;transform:translateX(-50%);transition:left .12s ease}
 .capsule{position:absolute;width:150px;height:25px;bottom:0;border-radius:50%;background:linear-gradient(#6c7273,#252a2a 48%,#bfc5c5);border:1px solid #161919;box-shadow:0 4px 7px #000,inset 0 2px 3px #fff}.capsule i{position:absolute;top:7px;width:7px;height:7px;border-radius:50%;background:#ffb48a;box-shadow:0 0 8px #ff6d42}.capsule i:nth-child(1){left:38px}.capsule i:nth-child(2){left:72px}.capsule i:nth-child(3){left:106px}.hammer{position:absolute;left:50%;bottom:-7px;width:8px;height:35px;background:linear-gradient(90deg,#313638,#aeb3b3,#343838);transform-origin:50% 100%;border-radius:3px;box-shadow:0 2px 4px #000}.hammer:before{content:"";position:absolute;left:-11px;top:-2px;width:30px;height:9px;border-radius:2px;background:linear-gradient(#dfe3e3,#777e7e 48%,#d8dddd);border:1px solid #555}.hammer.hit{animation:hammer .09s ease-out}.hammer.hit:after{content:"";position:absolute;left:-18px;bottom:-18px;width:44px;height:44px;border-radius:50%;background:rgba(255,221,170,.8);filter:blur(4px);animation:flash .16s}
-.workspace{position:relative;display:flex;min-height:0;background:radial-gradient(circle at 50% 20%,#342f27 0,#1d1b18 58%,#141311 100%)}.page-viewport{position:relative;flex:1;overflow:hidden}.page-shell{position:absolute;inset:18px 20px 18px 20px;display:flex;justify-content:center}.page{position:relative;width:min(820px,calc(100% - 40px));height:100%;background:var(--paper);color:var(--ink);box-shadow:0 12px 35px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.2);padding:52px 72px;overflow:auto;outline:none;font-family:"Courier New",Courier,monospace;font-size:16px;line-height:1.62;transform-origin:center top;scrollbar-width:thin;transition:transform .12s ease}.page:focus{box-shadow:0 12px 40px rgba(0,0,0,.65),0 0 0 1px #c79e63}.page.hit{animation:sheetshake .09s}
+.workspace{position:relative;display:flex;min-height:0;background:radial-gradient(circle at 50% 20%,#342f27 0,#1d1b18 58%,#141311 100%)}.page-viewport{position:relative;flex:1;overflow:hidden}.page-shell{position:absolute;inset:18px 20px 18px 20px;display:flex;justify-content:center}.page{position:relative;width:min(820px,calc(100% - 40px));height:100%;background:var(--paper);color:var(--ink);box-shadow:0 12px 35px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.2);padding:52px 72px;overflow:auto;outline:none;font-family:"Courier New",Courier,monospace;font-size:16px;line-height:1.62;transform-origin:center top;scrollbar-width:thin;transition:transform .12s ease}.page:focus{box-shadow:0 12px 40px rgba(0,0,0,.65),0 0 0 1px #c79e63}.page.fall{animation:pagefall .26s cubic-bezier(.2,.75,.25,1)}
+.typing-line{position:fixed;z-index:11;height:2px;border-radius:2px;background:rgba(136,105,54,.28);box-shadow:0 1px 0 rgba(255,255,255,.45);pointer-events:none;transform:translateY(20px);transition:left .08s linear,top .08s linear,opacity .12s}
+.page.fall:before{content:"";position:absolute;left:0;right:0;top:0;height:22px;background:linear-gradient(rgba(65,50,31,.12),transparent);pointer-events:none}
 .editor p{margin:0 0 1em}.editor h1,.editor h2,.editor h3{font-family:Georgia,serif}.editor table{border-collapse:collapse}.editor td,.editor th{border:1px solid currentColor;padding:5px}.editor blockquote{border-left:3px solid #9d7a46;margin:8px 0;padding-left:14px}.sidepanel{position:absolute;z-index:20;top:10px;right:10px;width:280px;max-height:calc(100% - 20px);overflow:auto;background:#28251f;box-shadow:0 10px 30px #000;border:1px solid #4b4438;border-radius:10px;padding:12px;display:none}.sidepanel.open{display:block}.sidepanel h3{margin:2px 0 12px}.sidepanel label{display:block;font-size:12px;color:#cfc7b9;margin:10px 0}.sidepanel input[type=text],.sidepanel input[type=number],.sidepanel select{width:100%;height:34px;border:1px solid #514938;background:#1d1b18;color:#eee;border-radius:6px;padding:5px}.sidepanel input[type=color]{width:100%;height:36px}.sidepanel input[type=range]{width:100%}.docrow{display:flex;gap:5px;margin:5px 0}.docrow button{flex:1;text-align:left;border:0;background:#353129;color:#eee;border-radius:5px;padding:8px}.docrow button.active{background:#70604a}.docrow .del{flex:0;width:32px;text-align:center;color:#d98a78}
 .toolbar{position:absolute;z-index:12;left:50%;bottom:8px;transform:translateX(-50%);display:none;gap:3px;max-width:calc(100% - 30px);padding:6px;border-radius:9px;background:rgba(36,33,29,.96);box-shadow:0 5px 18px #000}.toolbar.open{display:flex}.toolbar button,.toolbar select,.toolbar input{height:30px;border:1px solid #514938;background:#302d27;color:#eee;border-radius:5px;padding:0 6px}.toolbar input[type=color]{width:32px;padding:2px}.toolbar select{max-width:105px}.virtual{position:absolute;z-index:25;left:50%;bottom:45px;transform:translateX(-50%);width:min(760px,calc(100% - 20px));padding:10px;border-radius:12px;background:#27241f;border:1px solid #575044;box-shadow:0 15px 35px #000;display:none}.virtual.open{display:block}.keyrow{display:flex;justify-content:center;gap:5px;margin:4px}.keyrow button{height:38px;min-width:42px;border-radius:7px;border:1px solid #645d50;background:linear-gradient(#454138,#292723);color:#fff;box-shadow:0 4px 0 #171612}.keyrow button.pressed{transform:translateY(3px);box-shadow:0 1px 0 #171612;background:#8a7046}.keyrow .space{width:260px}.keyrow .wide{min-width:78px}
 .footer{display:flex;align-items:center;justify-content:flex-end;gap:12px;padding:0 12px;background:#1e1c19;border-top:1px solid #37322a;font-size:12px;color:#bbb}.goal{color:#dabd84}.zen .topbar,.zen .rail-wrap,.zen .footer{display:none}.zen .app{grid-template-rows:0 1fr 0 0}.zen .workspace{grid-row:2}.zen .page{height:calc(100% - 36px);margin-top:18px}.zen .toolbar,.zen .virtual,.zen .sidepanel{display:none!important}
 .toast{position:fixed;z-index:100;left:50%;bottom:44px;transform:translate(-50%,20px);background:#3a362e;color:#fff;border:1px solid #70664f;border-radius:8px;padding:9px 14px;opacity:0;transition:.25s}.toast.show{opacity:1;transform:translate(-50%,0)}
-@keyframes railshine{from{transform:translateX(-15%)}to{transform:translateX(15%)}}@keyframes hammer{0%{transform:translateY(-12px) rotate(-7deg)}70%{transform:translateY(11px) rotate(3deg)}100%{transform:translateY(3px)}}@keyframes flash{0%{opacity:1;transform:scale(.2)}100%{opacity:0;transform:scale(1)}}@keyframes sheetshake{50%{transform:translateX(-2px)}}
+@keyframes railshine{from{transform:translateX(-15%)}to{transform:translateX(15%)}}@keyframes hammer{0%{transform:translateY(-12px) rotate(-7deg)}70%{transform:translateY(11px) rotate(3deg)}100%{transform:translateY(3px)}}@keyframes flash{0%{opacity:1;transform:scale(.2)}100%{opacity:0;transform:scale(1)}}@keyframes pagefall{0%{transform:translateY(0) rotateX(0) scale(1)}45%{transform:translateY(14px) rotateX(-1.2deg) scale(.994)}100%{transform:translateY(0) rotateX(0) scale(1)}}
 @media(max-width:800px){.page{width:calc(100% - 12px);padding:36px 28px}.app{grid-template-rows:52px 1fr 82px 34px}.rail-wrap{height:82px}.rail{top:31px}.topbar .hide-mobile{display:none}.status{display:none}.toolbar{overflow-x:auto}}
 </style>
 </head>
 <body>
 <div class="app" id="app">
   <header class="topbar">
-    <div class="brand">ClackType</div>
+    <div class="brand">MyTypewriter</div>
     <button class="icon" id="menuDocs" title="Bibliothèque" aria-label="Bibliothèque"><svg viewBox="0 0 24 24"><path d="M4 5h16M4 10h16M4 15h16M4 20h16M7 5v15"/></svg></button>
     <button class="icon" id="newDoc" title="Nouveau (Ctrl+N)" aria-label="Nouveau"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
     <button class="icon" id="saveBtn" title="Sauvegarder (Ctrl+S)" aria-label="Sauvegarder"><svg viewBox="0 0 24 24"><path d="M5 3h12l2 2v16H5zM8 3v6h8V3M8 21v-7h8v7"/></svg></button>
     <button class="icon" id="openBtn" title="Ouvrir (Ctrl+O)" aria-label="Ouvrir"><svg viewBox="0 0 24 24"><path d="M3 7h7l2 2h9v10H3zM3 7V5h7l2 2"/></svg></button>
     <button class="icon" id="openImport" title="Importer" aria-label="Importer"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></button>
     <select id="exportBtn" title="Exporter"><option value="">Exporter ▾</option><option value="pdf">PDF rééditable</option><option value="print">Imprimer / PDF</option><option value="doc">Word (.doc)</option><option value="txt">Texte (.txt)</option><option value="md">Markdown (.md)</option><option value="html">HTML</option></select>
+    <select id="motionModeTop" title="Mode de déplacement" aria-label="Mode de déplacement"><option value="sheet">Feuille mobile</option><option value="rail">Barre mobile</option></select>
     <div class="spacer"></div>
-    <button id="langBtn" title="Langue/Fichage">FR →</button>
-    <button id="keyboardBtn" title="Clavier virtuel">Clavier: OFF</button>
-    <button id="toolbarBtn" title="Formatage">Aa</button>
-    <button id="zenBtn" title="Mode Zen (Échap)">Zen</button>
+    <button class="icon" id="langBtn" title="Français vers arabe" aria-label="Changer le sens d’écriture"><svg viewBox="0 0 24 24"><path d="M4 7h13M13 3l4 4-4 4M20 17H7M11 13l-4 4 4 4"/></svg></button>
+    <button class="icon" id="keyboardBtn" title="Clavier virtuel" aria-label="Clavier virtuel"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 13h.01M10 13h.01M14 13h.01M18 13h.01M8 16h8"/></svg></button>
+    <button class="icon" id="toolbarBtn" title="Formatage" aria-label="Formatage"><svg viewBox="0 0 24 24"><path d="M5 20h14M7 16l5-12 5 12M9 12h6"/></svg></button>
+    <button class="icon" id="zenBtn" title="Mode Zen (Échap)" aria-label="Mode Zen"><svg viewBox="0 0 24 24"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg></button>
     <button class="icon" id="settingsBtn" title="Paramètres" aria-label="Paramètres"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.2 2.2M16.9 16.9l2.2 2.2M19.1 4.9l-2.2 2.2M7.1 16.9l-2.2 2.2"/></svg></button>
     <span class="status" id="status">Sauvegarde prête</span>
   </header>
   <main class="workspace" id="workspace">
-    <div class="page-viewport"><div class="page-shell"><article class="page editor" id="editor" contenteditable="true" spellcheck="true" aria-label="Éditeur"></article></div></div>
+    <div class="page-viewport"><div class="page-shell"><article class="page editor" id="editor" contenteditable="true" spellcheck="true" aria-label="Éditeur"></article></div><div class="typing-line" id="typingLine"></div></div>
     <aside class="sidepanel" id="docsPanel"><h3>Bibliothèque</h3><input id="docTitle" type="text" placeholder="Titre du document"><div id="docList"></div></aside>
     <aside class="sidepanel" id="settingsPanel">
       <h3>Paramètres</h3>
       <label>Mode Machine à écrire <input id="typeMode" type="checkbox" checked></label>
+      <label>Chute réaliste de la page <input id="pageFallMode" type="checkbox" checked></label>
       <label>Halo lumineux <input id="lampMode" type="checkbox" checked></label>
       <label>Effets sonores <input id="soundMode" type="checkbox" checked></label>
       <label>Mouvement d’écriture
@@ -76,7 +80,7 @@ button,input,select{font:inherit}button{cursor:pointer}
     </aside>
   </main>
   <div class="rail-wrap"><div class="rail" id="rail"><div class="carriage" id="carriage"><div class="capsule"><i></i><i></i><i></i></div><div class="hammer" id="hammer"></div></div></div></div>
-  <footer class="footer"><span id="wordCount">0 mots</span><span class="goal" id="goalStatus">Objectif : 500</span><span id="langStatus">Français · LTR</span></footer>
+  <footer class="footer"><span id="wordCount">0 mots</span><span id="readingTime">0 min de lecture</span><span class="goal" id="goalStatus">Objectif : 500</span><span id="langStatus">Français · LTR</span></footer>
 </div>
 <div class="toolbar" id="toolbar">
   <select id="fontName" title="Police"><option>Courier New</option><option>Georgia</option><option>Arial</option><option>Verdana</option><option>Times New Roman</option></select>
@@ -93,9 +97,9 @@ button,input,select{font:inherit}button{cursor:pointer}
 <input type="file" id="fileInput" accept=".html,.md,.txt,.pdf,.doc,.docx" hidden>
 <script>
 'use strict';
-const $=s=>document.querySelector(s), editor=$('#editor'), rail=$('#rail'), carriage=$('#carriage'), hammer=$('#hammer');
+const $=s=>document.querySelector(s), editor=$('#editor'), rail=$('#rail'), carriage=$('#carriage'), hammer=$('#hammer'), typingLine=$('#typingLine');
 const defaultDoc='<p><br></p>', KEY='clacktype-docs-v1', ACTIVE='clacktype-active-v1';
-let docs=JSON.parse(localStorage.getItem(KEY)||'[]'), active=localStorage.getItem(ACTIVE)||null, dirHandle=null,fileHandle=null, saveTimer=null, audio=null, soundOn=true, typeMode=true, rtl=false, keyboardLayout='AZERTY', motionMode=localStorage.getItem('clacktype-motion')||'sheet';
+let docs=JSON.parse(localStorage.getItem(KEY)||'[]'), active=localStorage.getItem(ACTIVE)||null, dirHandle=null,fileHandle=null, saveTimer=null, audio=null, soundOn=true, typeMode=true, pageFallMode=localStorage.getItem('clacktype-pagefall')!=='off', rtl=false, keyboardLayout='AZERTY', motionMode=localStorage.getItem('clacktype-motion')||'sheet';
 let duplicateGuard=new Set();
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2);
 function toast(t){const x=$('#toast');x.textContent=t;x.classList.add('show');clearTimeout(x._t);x._t=setTimeout(()=>x.classList.remove('show'),2200)}
@@ -107,7 +111,7 @@ function renderDocs(){const list=$('#docList');list.innerHTML='';docs.sort((a,b)
 function saveDoc(notify=true){const d=current();d.html=editor.innerHTML;d.title=$('#docTitle').value.trim()||d.title||'Sans titre';d.updated=Date.now();localStorage.setItem(KEY,JSON.stringify(docs));localStorage.setItem(ACTIVE,active);if(notify)toast('Document sauvegardé');$('#status').textContent='Sauvegardé';$('#status').className='status offline';setTimeout(()=>$('#status').className='status',1800)}
 async function saveAll(){localStorage.setItem(KEY,JSON.stringify(docs));if(fileHandle){try{const w=await fileHandle.createWritable();await w.write({type:'text/plain',data:current().html});await w.close()}catch(e){toast('Échec sauvegarde fichier')}}}
 function newDoc(){saveDoc(false);const d={id:uid(),title:'Livre sans titre',html:defaultDoc,updated:Date.now()};docs.unshift(d);active=d.id;saveAll();loadDoc(d)}
-function updateCounts(){const text=editor.innerText.trim();const n=text?(text.match(/\S+/g)||[]).length:0;$('#wordCount').textContent=n+' mot'+(n>1?'s':'');const goal=+$('#wordGoal').value||0;$('#goalStatus').textContent=goal?'Objectif : '+n+'/'+goal:'Objectif désactivé'}
+function updateCounts(){const text=editor.innerText.trim();const n=text?(text.match(/\S+/g)||[]).length:0;$('#wordCount').textContent=n+' mot'+(n>1?'s':'');const minutes=Math.max(1,Math.ceil(n/220));$('#readingTime').textContent=(n?minutes:'0')+' min de lecture';const goal=+$('#wordGoal').value||0;$('#goalStatus').textContent=goal?'Objectif : '+n+'/'+goal:'Objectif désactivé'}
 function togglePanel(p){p.classList.toggle('open')}
 function download(name,type,data){const b=new Blob([data],{type});const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
 function exportDoc(format){
@@ -135,39 +139,44 @@ function synth(kind='letter'){
  if(kind==='return')setTimeout(()=>ding(),35)
 }
 function ding(){if(!audio||!soundOn)return;const t=audio.currentTime,o=audio.createOscillator(),g=audio.createGain();o.type='sine';o.frequency.setValueAtTime(1520,t);o.frequency.exponentialRampToValueAtTime(2100,t+.03);g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.001,t+.32);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+.33)}
-function impact(kind){if(!typeMode)return;hammer.classList.remove('hit');void hammer.offsetWidth;hammer.classList.add('hit');editor.classList.remove('hit');void editor.offsetWidth;editor.classList.add('hit');if(rtl)carriage.style.setProperty('--cx',Math.min(94,parseFloat(getComputedStyle(carriage).getPropertyValue('--cx'))||72));synth(kind)}
+function impact(kind){if(!typeMode)return;hammer.classList.remove('hit');void hammer.offsetWidth;hammer.classList.add('hit');if(kind==='return'&&pageFallMode){editor.classList.remove('fall');void editor.offsetWidth;editor.classList.add('fall')}synth(kind)}
 function keyActivate(k,pressed=true){const el=[...document.querySelectorAll('.keyrow button')].find(b=>b.dataset.key===k);if(el&&pressed){el.classList.add('pressed');setTimeout(()=>el.classList.remove('pressed'),90)}}
 function buildKeyboard(){const rows=keyboardLayout==='AZERTY'?['azertyuiop','qsdfghjklm','wxcvbn',' ']:['qwertyuiop','asdfghjkl','zxcvbnm',' '];const box=$('#keys');box.innerHTML='';rows.forEach((r,ri)=>{const div=document.createElement('div');div.className='keyrow';[...r].forEach(k=>{const b=document.createElement('button');b.textContent=k===' '?'ESPACE':k.toUpperCase();b.dataset.key=k;b.onclick=()=>{initAudio();document.execCommand(k===' '?'insertText':'insertText',false,k===' '?' ':k);impact(k===' '?'space':'letter');keyActivate(k)};if(k===' ')b.className='space';div.append(b)});if(ri===2){const bs=document.createElement('button');bs.textContent='← RET';bs.className='wide';bs.dataset.key='Backspace';bs.onclick=()=>{initAudio();document.execCommand('delete');impact('back')};div.prepend(bs)}box.append(div)})}
 function insertTable(){document.execCommand('insertHTML',false,'<table><tbody><tr><td>Cellule</td><td>Cellule</td></tr><tr><td>Cellule</td><td>Cellule</td></tr></tbody></table><p><br></p>')}
 function setCursorCentered(){
  const sel=getSelection();if(!sel.rangeCount)return;
- const r=sel.getRangeAt(0).getBoundingClientRect(), pageR=editor.getBoundingClientRect();
- const railR=$('.rail').getBoundingClientRect();
- const x=rtl ? r.left-pageR.left : r.right-pageR.left;
+ const r=sel.getRangeAt(0).getBoundingClientRect(), pageR=editor.getBoundingClientRect(), railR=$('.rail').getBoundingClientRect();
+ typingLine.style.left=(pageR.left+38)+'px';
+ typingLine.style.top=(r.bottom+3)+'px';
+ typingLine.style.width=Math.max(40,pageR.width-76)+'px';
  if(motionMode==='rail'){
-   const railX=Math.max(10,Math.min(90,(r.left+ r.width*.5)/window.innerWidth*100));
-   carriage.style.setProperty('--cx',railX+'%');
+   const caretCenter=r.left+r.width*.5;
+   const railPercent=Math.max(4,Math.min(96,(caretCenter-railR.left)/railR.width*100));
+   carriage.style.setProperty('--cx',railPercent+'%');
    editor.style.transform='translateX(0)';
    return;
  }
- const targetX=pageR.left+pageR.width*.5;
- const shift=Math.max(-pageR.width*.18,Math.min(pageR.width*.18,(r.left+r.width*.5)-targetX));
- editor.style.transform=rtl ? 'translateX('+(-shift)+'px)' : 'translateX('+(-shift)+'px)';
  const targetY=pageR.top+pageR.height*.42;
  const vertical=r.top+r.height*.5-targetY;
- if(Math.abs(vertical)>18)editor.scrollTop+=vertical;
+ if(Math.abs(vertical)>18){
+   editor.scrollTop+=vertical;
+ }
+ const targetX=pageR.left+pageR.width*.5;
+ const caretX=r.left+r.width*.5;
+ const shift=Math.max(-pageR.width*.28,Math.min(pageR.width*.28,caretX-targetX));
+ editor.style.transform='translateX('+(-shift)+'px)';
  const railX=railR.left+(railR.width*(rtl?.28:.72));
- carriage.style.setProperty('--cx',((railX/window.innerWidth)*100)+'%');
+ carriage.style.setProperty('--cx',(rtl?28:72)+'%');
 }
 document.addEventListener('mousemove',e=>{document.body.style.setProperty('--mx',e.clientX+'px');document.body.style.setProperty('--my',e.clientY+'px')});
 $('#menuDocs').onclick=()=>togglePanel($('#docsPanel'));$('#settingsBtn').onclick=()=>togglePanel($('#settingsPanel'));$('#toolbarBtn').onclick=()=>$('#toolbar').classList.toggle('open');$('#zenBtn').onclick=()=>{document.body.classList.toggle('zen');toast(document.body.classList.contains('zen')?'Mode Zen activé':'Mode Zen désactivé')};
 $('#newDoc').onclick=newDoc;$('#saveBtn').onclick=()=>saveDoc(true);$('#openBtn').onclick=()=>$('#fileInput').click();$('#openImport').onclick=()=>$('#fileInput').click();$('#fileInput').onchange=e=>{if(e.target.files[0])importFile(e.target.files[0]);e.target.value=''};
 $('#exportBtn').onchange=e=>{if(e.target.value){exportDoc(e.target.value);e.target.value=''}};
-$('#langBtn').onclick=()=>{rtl=!rtl;document.documentElement.dir=rtl?'rtl':'ltr';editor.dir=rtl?'rtl':'ltr';editor.style.textAlign=rtl?'right':'left';$('#langBtn').textContent=rtl?'← AR':'FR →';$('#langStatus').textContent=rtl?'Arabe · RTL':'Français · LTR';toast(rtl?'Feuille inversée en arabe':'Feuille en français')};
-$('#keyboardBtn').onclick=()=>{$('#virtual').classList.toggle('open');const on=$('#virtual').classList.contains('open');$('#keyboardBtn').textContent='Clavier: '+(on?'ON':'OFF')};
+$('#langBtn').onclick=()=>{rtl=!rtl;document.documentElement.dir=rtl?'rtl':'ltr';editor.dir=rtl?'rtl':'ltr';editor.style.textAlign=rtl?'right':'left';$('#langBtn').title=rtl?'Arabe · RTL':'Français · LTR';$('#langStatus').textContent=rtl?'Arabe · RTL':'Français · LTR';toast(rtl?'Feuille inversée en arabe':'Feuille en français')};
+$('#keyboardBtn').onclick=()=>{$('#virtual').classList.toggle('open');const on=$('#virtual').classList.contains('open');$('#keyboardBtn').title=on?'Clavier virtuel : ON':'Clavier virtuel : OFF';$('#keyboardBtn').setAttribute('aria-pressed',on?'true':'false')};
 $('#docTitle').oninput=()=>{const d=current();d.title=$('#docTitle').value;d.updated=Date.now();renderDocs()};
 $('#wordGoal').oninput=updateCounts;
-$('#typeMode').onchange=e=>{typeMode=e.target.checked};$('#lampMode').onchange=e=>{document.body.classList.toggle('light-lamp',e.target.checked)};$('#soundMode').onchange=e=>{soundOn=e.target.checked};$('#motionMode').value=motionMode;$('#motionMode').onchange=e=>{motionMode=e.target.value;localStorage.setItem('clacktype-motion',motionMode);editor.style.transform='translateX(0)';setCursorCentered();toast(motionMode==='sheet'?'Feuille mobile : curseur central':'Barre mobile : feuille fixe')};$('#testSound').onclick=()=>{initAudio();synth('letter');setTimeout(()=>synth('space'),120);setTimeout(()=>synth('return'),240)};
+$('#typeMode').onchange=e=>{typeMode=e.target.checked};$('#lampMode').onchange=e=>{document.body.classList.toggle('light-lamp',e.target.checked)};$('#soundMode').onchange=e=>{soundOn=e.target.checked};$('#pageFallMode').checked=pageFallMode;$('#pageFallMode').onchange=e=>{pageFallMode=e.target.checked;localStorage.setItem('clacktype-pagefall',pageFallMode?'on':'off');toast(pageFallMode?'Chute de page activée':'Chute de page désactivée')};$('#motionMode').value=motionMode;$('#motionModeTop').value=motionMode;function setMotionMode(v){motionMode=v;localStorage.setItem('clacktype-motion',v);$('#motionMode').value=v;$('#motionModeTop').value=v;editor.style.transform='translateX(0)';setCursorCentered();toast(v==='sheet'?'Feuille mobile : curseur central':'Barre mobile : feuille fixe')}$('#motionMode').onchange=e=>setMotionMode(e.target.value);$('#motionModeTop').onchange=e=>setMotionMode(e.target.value);$('#testSound').onclick=()=>{initAudio();synth('letter');setTimeout(()=>synth('space'),120);setTimeout(()=>synth('return'),240)};
 $('#bgColor').oninput=e=>document.documentElement.style.setProperty('--bg',e.target.value);$('#paperColor').oninput=e=>document.documentElement.style.setProperty('--paper',e.target.value);$('#inkColor').oninput=e=>document.documentElement.style.setProperty('--ink',e.target.value);$('#lampColor').oninput=e=>document.documentElement.style.setProperty('--lamp',e.target.value);$('#lampIntensity').oninput=e=>{document.body.style.setProperty('--lamp-opacity',e.target.value/100)};$('#railFinish').onchange=e=>{rail.className='rail '+e.target.value};$('#folderBtn').onclick=chooseFolder;
 $('#googleBtn').onclick=()=>{const id=$('#googleClient').value.trim();if(!id)return toast('Entrez le Client ID OAuth Google');const script=document.createElement('script');script.src='https://accounts.google.com/gsi/client';script.onload=()=>{google.accounts.id.initialize({client_id:id,callback:r=>{const b=JSON.parse(atob(r.credential.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));toast('Connecté : '+(b.name||b.email));localStorage.setItem('clacktype-google-user',JSON.stringify(b));saveDoc(false)}});google.accounts.id.prompt()};document.body.append(script)};
 $('#toolbar').addEventListener('click',e=>{const b=e.target.closest('[data-cmd]');if(!b)return;const cmd=b.dataset.cmd;if(cmd==='formatBlock')document.execCommand(cmd,false,b.dataset.value);else document.execCommand(cmd,false,null);editor.focus()});$('#fontName').onchange=e=>document.execCommand('fontName',false,e.target.value);$('#fontSize').onchange=e=>{const n=+e.target.value;document.execCommand('fontSize',false,n<=14?'2':n<=16?'3':n<=18?'4':n<=24?'5':'6')};
@@ -178,7 +187,7 @@ editor.addEventListener('input',()=>{saveDoc(false);updateCounts();setCursorCent
 let lastPhysicalKey=0;
 editor.addEventListener('keydown',e=>{initAudio();lastPhysicalKey=performance.now();if(e.ctrlKey||e.metaKey){const k=e.key.toLowerCase();if(e.shiftKey&&k==='s'){e.preventDefault();exportDoc('pdf');return}if(k==='s'){e.preventDefault();saveDoc(true);return}else if(k==='n'){e.preventDefault();newDoc();return}else if(k==='o'){e.preventDefault();$('#fileInput').click();return}else if(k==='p'){e.preventDefault();window.print();return}else if(k==='f'||k==='h'){e.preventDefault();findReplace();return}else if(k==='e'){e.preventDefault();exportDoc('pdf');return}else if(k==='z'&&e.shiftKey){e.preventDefault();document.execCommand('redo');return}else if(k==='y'){e.preventDefault();document.execCommand('redo');return}else if(k==='z'){e.preventDefault();document.execCommand('undo');return}}if(e.key==='Enter'){impact('return');setTimeout(setCursorCentered,20)}else if(e.key==='Backspace'){impact('back')}else if(e.key===' '){impact('space')}else if(e.key.length===1){impact('letter')}keyActivate(e.key.toLowerCase())});
 editor.addEventListener('beforeinput',e=>{initAudio();if(performance.now()-lastPhysicalKey<80)return;if(e.inputType==='insertParagraph'&&typeMode)synth('return');else if(e.inputType==='deleteContentBackward')synth('back');else if(e.data===' ')synth('space');else if(e.data)synth('letter')});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.body.classList.remove('zen');$('#virtual').classList.remove('open');$('#keyboardBtn').textContent='Clavier: OFF';document.querySelectorAll('.sidepanel').forEach(p=>p.classList.remove('open'))}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.body.classList.remove('zen');$('#virtual').classList.remove('open');$('#keyboardBtn').title='Clavier virtuel : OFF';$('#keyboardBtn').setAttribute('aria-pressed','false');document.querySelectorAll('.sidepanel').forEach(p=>p.classList.remove('open'))}});
 window.addEventListener('beforeunload',()=>saveAll());
 buildKeyboard();document.body.classList.add('light-lamp');loadDoc(current());setInterval(()=>saveAll(),60000);
 </script>
